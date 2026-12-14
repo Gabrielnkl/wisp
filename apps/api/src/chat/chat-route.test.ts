@@ -24,6 +24,7 @@ describe("POST /chat", () => {
     const response = await app.inject({
       method: "POST",
       url: "/chat",
+      headers: { origin: "http://localhost:5173" },
       payload: {
         conversationId: "conversation-42",
         message: "Could it be a tiny bookshop?",
@@ -36,6 +37,7 @@ describe("POST /chat", () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.headers["content-type"]).toContain("text/event-stream");
+    expect(response.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
     expect(response.body).toContain('"type":"delta","content":"A tiny bookshop "');
     expect(response.body).toContain('"type":"agent.completed","conversationId":"conversation-42"');
     expect(response.body).toContain('"type":"done","conversationId":"conversation-42"');

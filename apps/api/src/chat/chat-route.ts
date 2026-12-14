@@ -17,6 +17,7 @@ export type ChatRouteOptions = {
   registry: ToolRegistry;
   toolContext: Omit<ToolContext, "signal">;
   authorization?: ToolAuthorization;
+  webOrigin: string;
   maxIterations: number;
   maxToolCalls: number;
   timeoutMs: number;
@@ -42,7 +43,10 @@ export function registerChatRoute(app: FastifyInstance, provider: ChatProvider, 
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
-      "X-Accel-Buffering": "no"
+      "X-Accel-Buffering": "no",
+      ...(request.headers.origin === options.webOrigin
+        ? { "Access-Control-Allow-Origin": options.webOrigin, Vary: "Origin" }
+        : {})
     });
 
     try {

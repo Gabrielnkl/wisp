@@ -27,8 +27,9 @@ export type BuildAppOptions = {
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const app = Fastify({ logger: options.logger ?? true });
 
+  const webOrigin = options.webOrigin ?? env.WEB_ORIGIN;
   app.register(cors, {
-    origin: options.webOrigin ?? env.WEB_ORIGIN,
+    origin: webOrigin,
     methods: ["GET", "POST", "OPTIONS"]
   });
 
@@ -50,6 +51,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const webSearchProvider = options.webSearchProvider ?? new TavilySearchProvider(env.TAVILY_API_KEY);
   registerChatRoute(app, chatProvider, {
     registry: toolRegistry,
+    webOrigin,
     toolContext: {
       ownerId: env.WISP_OWNER_ID,
       notesRepository: options.notesRepository,
