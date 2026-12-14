@@ -7,16 +7,18 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"**/dist/**\"",
     "start": "node dist/index.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@fastify/cors": "11.4.3",
     "@wisp/shared": "workspace:*",
     "dotenv": "17.2.3",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.9",
+    "openai": "7.74.0",
     "pg": "8.16.3",
     "zod": "4.6.7"
   },

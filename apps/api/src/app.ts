@@ -1,8 +1,24 @@
 import Fastify, { type FastifyInstance } from "fastify";
+import cors from "@fastify/cors";
 import { healthResponseSchema } from "@wisp/shared";
+import { env } from "./config.js";
+import { registerChatRoute } from "./chat/chat-route.js";
+import { createOpenAIProvider } from "./chat/openai-provider.js";
+import type { ChatProvider } from "./chat/chat-provider.js";
 
-export function buildApp(): FastifyInstance {
-  const app = Fastify({ logger: true });
+export type BuildAppOptions = {
+  chatProvider?: ChatProvider;
+  webOrigin?: string;
+  logger?: boolean;
+};
+
+export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
+  const app = Fastify({ logger: options.logger ?? true });
+
+  app.register(cors, {
+    origin: options.webOrigin ?? env.WEB_ORIGIN,
+    methods: ["GET", "POST", "OPTIONS"]
+  });
 
   app.get("/health", async (_request, reply) => {
     const response = {
@@ -12,6 +28,13 @@ export function buildApp(): FastifyInstance {
     };
     return reply.code(200).send(healthResponseSchema.parse(response));
   });
+
+  const chatProvider = options.chatProvider ?? createOpenAIProvider({
+    apiKey: env.OPENAI_API_KEY,
+    model: env.OPENAI_MODEL,
+    timeoutMs: env.OPENAI_TIMEOUT_MS
+  });
+  registerChatRoute(app, chatProvider);
 
   app.setErrorHandler((error: unknown, _request, reply) => {
     app.log.error(error);

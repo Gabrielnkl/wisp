@@ -10,9 +10,9 @@ Milestones build on one another, with user trust and truthful reporting applying
 
 ## M1: Personality and conversational experience
 
-**Objectives:** Define Wisp's conversational voice and deliver a useful text conversation experience with streaming-ready API boundaries.
+**Objectives:** Define Wisp's conversational voice and deliver a useful text conversation experience with a provider-backed streaming API.
 
-**Acceptance criteria:** Conversation UI works across desktop and mobile; system behavior reflects product personality; users can start, continue, and reset a conversation; errors and loading states are clear; no action is claimed without evidence.
+**Acceptance criteria:** Conversation UI works across desktop and mobile; system behavior reflects product personality; users can start, continue, and reset a conversation; assistant responses stream progressively; recent turns provide context; errors and loading states are clear; no action is claimed without evidence. The API key stays server-side, and provider calls can be mocked in tests.
 
 ## M2: Agent orchestration and tool execution
 
