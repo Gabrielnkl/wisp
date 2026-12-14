@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap');
+
+:root { font-family: 'DM Sans', sans-serif; color: #f2f0f7; background: #111219; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 50% 45%, #222034 0, #15151f 36%, #111219 74%); }
+button, input { font: inherit; }
+.shell { min-height: 100vh; padding: 30px 5.5vw 24px; display: flex; flex-direction: column; }
+.topbar, footer { display: flex; align-items: center; justify-content: space-between; }
+.brand { color: #f4f1fa; text-decoration: none; font-weight: 700; font-size: 24px; letter-spacing: -.07em; }
+.brand-mark { color: #b7a0ff; font-size: 19px; margin-right: 7px; }
+.status, footer, .eyebrow { font-family: 'DM Mono', monospace; letter-spacing: .12em; font-size: 10px; color: #898696; }
+.status { display: flex; align-items: center; gap: 9px; }
+.status span { width: 6px; height: 6px; border-radius: 50%; background: #a994fa; box-shadow: 0 0 12px #a994fa; }
+.welcome { width: min(700px, 100%); margin: auto; text-align: center; padding: 48px 0 80px; }
+.orb { width: 76px; height: 76px; margin: 0 auto 29px; border: 1px solid #5b4b7b; border-radius: 50%; display: grid; place-items: center; color: #c1adff; font-size: 28px; background: radial-gradient(circle, #423762, #242133 65%, #171720); box-shadow: 0 0 60px #9270eb25, inset 0 0 28px #ad8fff1c; }
+.eyebrow { color: #b5a3ec; margin: 0 0 17px; }
+h1 { font-size: clamp(42px, 6vw, 68px); line-height: 1.08; letter-spacing: -.055em; font-weight: 500; margin: 0; }
+h1 em { color: #b6a2ef; font-family: 'Playfair Display', serif; font-weight: 500; letter-spacing: -.035em; }
+.intro { color: #aaa7b5; font-size: 15px; line-height: 1.8; margin: 22px 0 33px; }
+.composer { display: flex; gap: 12px; align-items: center; border: 1px solid #3b3949; background: #1b1b25c9; padding: 8px 9px 8px 20px; border-radius: 14px; box-shadow: 0 16px 50px #0003; }
+.composer:focus-within { border-color: #8170b4; box-shadow: 0 0 0 3px #a48be51b; }
+.composer input { color: #f4f1fa; background: transparent; border: 0; outline: 0; flex: 1; min-width: 0; font-size: 14px; padding: 9px 0; }
+.composer input::placeholder { color: #777482; }
+.composer button { border: 0; background: #b6a2ef; color: #211b30; border-radius: 9px; width: 39px; height: 39px; font-size: 21px; cursor: pointer; }
+.prompts { margin-top: 18px; display: flex; justify-content: center; gap: 9px; align-items: center; flex-wrap: wrap; color: #777482; font-size: 12px; }
+.prompts button { background: #ffffff07; border: 1px solid #ffffff12; color: #aaa7b5; border-radius: 20px; padding: 7px 12px; cursor: pointer; font-size: 11px; }
+.prompts button:hover { border-color: #8877bb; color: #e6deff; }
+footer { font-size: 9px; color: #656370; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 600px) { .shell { padding: 22px 22px 18px; } .welcome { padding: 48px 0; } .intro br { display: none; } footer { gap: 18px; font-size: 8px; } }

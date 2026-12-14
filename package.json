@@ -1,0 +1,16 @@
+{
+  "name": "wisp",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @wisp/api --filter @wisp/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:generate": "pnpm --filter @wisp/api db:generate",
+    "db:migrate": "pnpm --filter @wisp/api db:migrate"
+  },
+  "devDependencies": { "typescript": "5.9.3", "vitest": "5.1.2" }
+}
