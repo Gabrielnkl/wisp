@@ -16,9 +16,9 @@ Milestones build on one another, with user trust and truthful reporting applying
 
 ## M2: Agent orchestration and tool execution
 
-**Objectives:** Add a provider-neutral orchestration layer, tool registry, and explicit authorization and execution states.
+**Objectives:** Add a provider-neutral orchestration loop, typed tool registry, bounded execution, observable lifecycle events, and PostgreSQL-backed notes.
 
-**Acceptance criteria:** Tools have typed input/output schemas; user consent is enforced for consequential operations; each attempt records status and outcome; failures are surfaced accurately; orchestration behavior is covered by tests.
+**Acceptance criteria:** Tool arguments are schema-validated and permission-checked; only registered tools execute; calculator, current time, optional web search, and persistent notes work; tool results return to the model for a final response; SSE exposes concise lifecycle states without private reasoning; iteration and timeout bounds are enforced; failures are surfaced accurately; orchestration behavior is covered by mocked tests.
 
 ## M3: Persistent memory
 

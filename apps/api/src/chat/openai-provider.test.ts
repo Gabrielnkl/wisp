@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { ChatProviderEvent } from "./chat-provider.js";
 import { OpenAIChatProvider } from "./openai-provider.js";
 
 function createSseResponse(): Response {
@@ -9,6 +10,19 @@ function createSseResponse(): Response {
       item_id: "msg_1",
       output_index: 0,
       content_index: 0
+    },
+    {
+      type: "response.output_item.done",
+      output_index: 1,
+      sequence_number: 2,
+      item: {
+        type: "function_call",
+        id: "fc_1",
+        call_id: "call_1",
+        name: "calculator",
+        arguments: "{\"expression\":\"2+2\"}",
+        status: "completed"
+      }
     },
     {
       type: "response.completed",
@@ -26,33 +40,40 @@ function createSseResponse(): Response {
 }
 
 describe("OpenAIChatProvider", () => {
-  it("streams text deltas through the provider abstraction", async () => {
+  it("streams text and function calls through the provider abstraction", async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => createSseResponse());
     const provider = new OpenAIChatProvider({ apiKey: "test-key", model: "gpt-6-luna", timeoutMs: 10_000, fetch: fetchMock });
     const controller = new AbortController();
-    const chunks: string[] = [];
+    const chunks: ChatProviderEvent[] = [];
 
-    for await (const chunk of provider.streamText({
+    for await (const chunk of provider.stream({
       instructions: "Be Wisp.",
-      messages: [{ role: "user", content: "Find a possibility." }]
+      messages: [{ role: "user", content: "Find a possibility." }],
+      tools: [{ type: "function", name: "calculator", description: "Calculate", parameters: { type: "object" }, strict: false }]
     }, controller.signal)) {
       chunks.push(chunk);
     }
 
     expect(provider.isConfigured).toBe(true);
-    expect(chunks).toEqual(["A path opens."]);
+    expect(chunks).toEqual([
+      { type: "text.delta", content: "A path opens." },
+      { type: "tool.call", callId: "call_1", name: "calculator", arguments: "{\"expression\":\"2+2\"}" }
+    ]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [, request] = fetchMock.mock.calls[0] ?? [];
-    const body = JSON.parse(String(request?.body)) as { model: string; instructions: string };
+    const body = JSON.parse(String(request?.body)) as {
+      model: string; instructions: string; tools: Array<{ name: string }>;
+    };
     expect(body.model).toBe("gpt-6-luna");
     expect(body.instructions).toBe("Be Wisp.");
+    expect(body.tools[0]?.name).toBe("calculator");
   });
 
   it("does not construct an SDK client when no API key is present", async () => {
     const provider = new OpenAIChatProvider({ model: "gpt-6-luna", timeoutMs: 10_000 });
     expect(provider.isConfigured).toBe(false);
     await expect(async () => {
-      for await (const _chunk of provider.streamText({ instructions: "Wisp", messages: [] }, new AbortController().signal)) {
+      for await (const _chunk of provider.stream({ instructions: "Wisp", messages: [], tools: [] }, new AbortController().signal)) {
         // No output is expected from an unconfigured provider.
       }
     }).rejects.toThrow("OpenAI API key is not configured");

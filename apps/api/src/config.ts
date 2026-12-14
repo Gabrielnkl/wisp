@@ -11,7 +11,12 @@ const envSchema = z.object({
   WEB_ORIGIN: z.url().default("http://localhost:5173"),
   OPENAI_API_KEY: z.string().trim().optional().transform((value) => value || undefined),
   OPENAI_MODEL: z.string().trim().min(1).default("gpt-6-luna"),
-  OPENAI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(45_000)
+  OPENAI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(45_000),
+  AGENT_MAX_ITERATIONS: z.coerce.number().int().min(1).max(10).default(6),
+  AGENT_MAX_TOOL_CALLS: z.coerce.number().int().min(1).max(20).default(10),
+  AGENT_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(180_000).default(90_000),
+  TAVILY_API_KEY: z.string().trim().optional().transform((value) => value || undefined),
+  WISP_OWNER_ID: z.string().trim().min(1).max(128).default("local")
 });
 
 export function parseConfig(values: NodeJS.ProcessEnv) {

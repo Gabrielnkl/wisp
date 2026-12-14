@@ -48,10 +48,22 @@ describe("Wisp conversation interface", () => {
     await user.type(composer, "I want to make a place people remember");
     await user.keyboard("{Enter}");
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(screen.getByText("FINDING THE THREAD")).toBeTruthy();
+    expect(screen.getByText("WISP IS ON IT")).toBeTruthy();
     expect((composer as HTMLTextAreaElement).disabled).toBe(true);
 
-    act(() => streamController?.enqueue(event("delta", { content: "A tiny bookshop " })));
+    act(() => {
+      streamController?.enqueue(event("agent.started", { conversationId: requests[0]?.conversationId }));
+      streamController?.enqueue(event("agent.thinking", { activity: "Exploring the request" }));
+      streamController?.enqueue(event("tool.call.started", {
+        callId: "calc-1", toolName: "calculator", label: "Using the calculator"
+      }));
+      streamController?.enqueue(event("tool.call.completed", {
+        callId: "calc-1", toolName: "calculator", summary: "Calculated 4."
+      }));
+      streamController?.enqueue(event("delta", { content: "A tiny bookshop " }));
+    });
+    expect(await screen.findByText("Using the calculator")).toBeTruthy();
+    expect(await screen.findByText("Calculated 4.")).toBeTruthy();
     expect(await screen.findByText("A tiny bookshop", { exact: false })).toBeTruthy();
     act(() => {
       streamController?.enqueue(event("delta", { content: "with a listening room." }));

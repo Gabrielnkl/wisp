@@ -38,6 +38,36 @@ export const chatStreamEventSchema = z.discriminatedUnion("type", [
 
 export type ChatStreamEvent = z.infer<typeof chatStreamEventSchema>;
 
+export const agentLifecycleEventSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("agent.started"), conversationId: z.string().min(1).max(128) }).strict(),
+  z.object({
+    type: z.literal("agent.thinking"),
+    activity: z.enum(["Exploring the request", "Considering available tools", "Putting the results together"])
+  }).strict(),
+  z.object({
+    type: z.literal("tool.call.started"), callId: z.string().min(1).max(256),
+    toolName: z.string().min(1).max(64), label: z.string().min(1).max(120)
+  }).strict(),
+  z.object({
+    type: z.literal("tool.call.completed"), callId: z.string().min(1).max(256),
+    toolName: z.string().min(1).max(64), summary: z.string().min(1).max(300)
+  }).strict(),
+  z.object({
+    type: z.literal("tool.call.failed"), callId: z.string().min(1).max(256),
+    toolName: z.string().min(1).max(64), message: z.string().min(1).max(300)
+  }).strict(),
+  z.object({ type: z.literal("agent.completed"), conversationId: z.string().min(1).max(128) }).strict(),
+  z.object({
+    type: z.literal("agent.failed"), conversationId: z.string().min(1).max(128),
+    message: z.string().min(1).max(500)
+  }).strict()
+]);
+
+export type AgentLifecycleEvent = z.infer<typeof agentLifecycleEventSchema>;
+
+export const chatWireEventSchema = z.union([chatStreamEventSchema, agentLifecycleEventSchema]);
+export type ChatWireEvent = z.infer<typeof chatWireEventSchema>;
+
 export const chatHttpErrorSchema = z.object({
   error: z.string().min(1).max(500)
 }).strict();

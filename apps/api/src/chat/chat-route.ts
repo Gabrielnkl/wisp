@@ -3,15 +3,26 @@ import {
   chatHttpErrorSchema,
   chatRequestSchema,
   chatStreamEventSchema,
-  type ChatStreamEvent
+  chatWireEventSchema,
+  type ChatWireEvent
 } from "@wisp/shared";
 import type { ChatProvider } from "./chat-provider.js";
-import { buildChatPrompt } from "./chat-service.js";
+import { runAgent } from "../agent/agent-orchestrator.js";
+import type { ToolRegistry } from "../tools/tool-registry.js";
+import type { ToolContext, ToolAuthorization } from "../tools/tool-types.js";
 
 const unavailableMessage = "Chat is not configured on the server. Add OPENAI_API_KEY to the API environment.";
-const providerErrorMessage = "Wisp hit a snag while responding. Try again in a moment.";
 
-export function registerChatRoute(app: FastifyInstance, provider: ChatProvider): void {
+export type ChatRouteOptions = {
+  registry: ToolRegistry;
+  toolContext: Omit<ToolContext, "signal">;
+  authorization?: ToolAuthorization;
+  maxIterations: number;
+  maxToolCalls: number;
+  timeoutMs: number;
+};
+
+export function registerChatRoute(app: FastifyInstance, provider: ChatProvider, options: ChatRouteOptions): void {
   app.post("/chat", async (request, reply) => {
     const parsedRequest = chatRequestSchema.safeParse(request.body);
     if (!parsedRequest.success) {
@@ -35,25 +46,43 @@ export function registerChatRoute(app: FastifyInstance, provider: ChatProvider):
     });
 
     try {
-      const prompt = buildChatPrompt(parsedRequest.data);
-      for await (const content of provider.streamText(prompt, abortController.signal)) {
-        if (!content) continue;
-        const event = chatStreamEventSchema.parse({ type: "delta", content });
-        await writeEvent(reply, event);
+      let completed = false;
+      let failureMessage = "Wisp couldn't complete the response. Try again in a moment.";
+      for await (const event of runAgent({
+        provider,
+        registry: options.registry,
+        request: parsedRequest.data,
+        toolContext: { ...options.toolContext, signal: abortController.signal },
+        signal: abortController.signal,
+        authorization: options.authorization,
+        maxIterations: options.maxIterations,
+        maxToolCalls: options.maxToolCalls,
+        timeoutMs: options.timeoutMs
+      })) {
+        const validatedEvent = chatWireEventSchema.parse(event);
+        if (validatedEvent.type === "agent.completed") completed = true;
+        if (validatedEvent.type === "agent.failed") failureMessage = validatedEvent.message;
+        await writeEvent(reply, validatedEvent);
       }
-      if (!abortController.signal.aborted) {
-        const event = chatStreamEventSchema.parse({
-          type: "done",
-          conversationId: parsedRequest.data.conversationId
-        });
-        await writeEvent(reply, event);
+      if (!abortController.signal.aborted && completed) {
+        await writeEvent(reply, chatStreamEventSchema.parse({
+          type: "done", conversationId: parsedRequest.data.conversationId
+        }));
+      } else if (!abortController.signal.aborted) {
+        await writeEvent(reply, chatStreamEventSchema.parse({ type: "error", message: failureMessage }));
       }
     } catch (error) {
       if (!abortController.signal.aborted) {
-        app.log.error({ err: error, conversationId: parsedRequest.data.conversationId }, "Chat provider failed");
         try {
-          const event = chatStreamEventSchema.parse({ type: "error", message: providerErrorMessage });
-          await writeEvent(reply, event);
+          const failed = chatWireEventSchema.parse({
+            type: "agent.failed",
+            conversationId: parsedRequest.data.conversationId,
+            message: "Wisp couldn't complete the response. Try again in a moment."
+          });
+          await writeEvent(reply, failed);
+          await writeEvent(reply, chatStreamEventSchema.parse({
+            type: "error", message: "Wisp couldn't complete the response. Try again in a moment."
+          }));
         } catch {
           // The client may have disconnected while the provider was failing.
         }
@@ -65,9 +94,9 @@ export function registerChatRoute(app: FastifyInstance, provider: ChatProvider):
   });
 }
 
-async function writeEvent(reply: FastifyReply, event: ChatStreamEvent): Promise<void> {
+async function writeEvent(reply: FastifyReply, event: ChatWireEvent): Promise<void> {
   const response = reply.raw;
-  const data = `data: ${JSON.stringify(chatStreamEventSchema.parse(event))}\n\n`;
+  const data = `data: ${JSON.stringify(chatWireEventSchema.parse(event))}\n\n`;
   if (response.destroyed) throw new Error("Chat client disconnected");
   if (response.write(data)) return;
 

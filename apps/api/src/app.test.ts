@@ -5,7 +5,7 @@ import type { ChatProvider } from "./chat/chat-provider.js";
 describe("GET /health", () => {
   const provider: ChatProvider = {
     isConfigured: true,
-    async *streamText() { yield "Hello"; }
+    async *stream() { yield { type: "text.delta", content: "Hello" }; }
   };
   const app = buildApp({ chatProvider: provider, logger: false });
   afterEach(async () => app.close());

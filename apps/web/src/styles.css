@@ -44,6 +44,12 @@ h1 em { color: #b9a8ef; font-family: Georgia, "Times New Roman", serif; font-wei
 .message-author { display: block; margin-bottom: 4px; color: #a99cce; font-size: 10px; font-weight: 600; letter-spacing: .04em; }
 .message-user .message-author { color: #8d8998; }
 .message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #e1dfe7; }
+.tool-activities { margin-top: 14px; display: grid; gap: 7px; }
+.tool-activity { display: flex; align-items: baseline; gap: 8px; color: #aaa6b5; font-size: 11px; line-height: 1.5; }
+.tool-activity-mark { width: 14px; flex: 0 0 14px; color: #b9a8ef; font-weight: 700; }
+.tool-running .tool-activity-mark { animation: blink 1s steps(2, start) infinite; }
+.tool-failed .tool-activity-mark, .tool-failed .tool-activity-detail { color: #d99595; }
+.tool-activity-detail { color: #85818f; }
 .thinking { color: #aaa5b5; font-size: 13px; }
 .thinking span { animation: ellipsis 1.2s infinite steps(3, end); display: inline-block; width: 12px; overflow: hidden; vertical-align: bottom; }
 .stream-cursor { display: inline-block; height: 15px; margin-left: 3px; border-right: 1px solid #b9a8ef; vertical-align: text-bottom; animation: blink 1s steps(2, start) infinite; }

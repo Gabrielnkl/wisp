@@ -1,8 +1,8 @@
 import {
   chatHttpErrorSchema,
-  chatStreamEventSchema,
   type ChatRequest,
-  type ChatStreamEvent
+  chatWireEventSchema,
+  type ChatWireEvent
 } from "@wisp/shared";
 
 export const CHAT_API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -19,7 +19,7 @@ export async function openChatStream(
   });
 }
 
-export async function* readChatStream(response: Response): AsyncGenerator<ChatStreamEvent> {
+export async function* readChatStream(response: Response): AsyncGenerator<ChatWireEvent> {
   if (!response.body) throw new Error("Wisp returned an empty response.");
 
   const reader = response.body.getReader();
@@ -71,11 +71,11 @@ function frameSeparatorLength(buffer: string, frameEnd: number): number {
   return buffer.startsWith("\r\n\r\n", frameEnd) ? 4 : 2;
 }
 
-function parseFrame(frame: string): ChatStreamEvent | undefined {
+function parseFrame(frame: string): ChatWireEvent | undefined {
   const data = frame.split(/\r?\n/)
     .filter((line) => line.startsWith("data:"))
     .map((line) => line.slice(5).trimStart())
     .join("\n");
   if (!data) return undefined;
-  return chatStreamEventSchema.parse(JSON.parse(data) as unknown);
+  return chatWireEventSchema.parse(JSON.parse(data) as unknown);
 }

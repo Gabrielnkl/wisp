@@ -8,6 +8,7 @@ export function buildChatPrompt(request: ChatRequest): ChatPrompt {
     messages: [
       ...request.history.map(({ role, content }) => ({ role, content })),
       { role: "user", content: request.message }
-    ]
+    ],
+    tools: []
   };
 }

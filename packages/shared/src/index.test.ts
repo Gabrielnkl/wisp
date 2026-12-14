@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatRequestSchema, chatStreamEventSchema, healthResponseSchema } from "./index.js";
+import { agentLifecycleEventSchema, chatRequestSchema, chatStreamEventSchema, healthResponseSchema } from "./index.js";
 
 describe("healthResponseSchema", () => {
   it("accepts a valid API health response", () => {
@@ -33,5 +33,14 @@ describe("chat contracts", () => {
     }).success).toBe(false);
     expect(chatStreamEventSchema.safeParse({ type: "delta", content: "Hello" }).success).toBe(true);
     expect(chatStreamEventSchema.safeParse({ type: "delta", content: "" }).success).toBe(false);
+    expect(agentLifecycleEventSchema.safeParse({
+      type: "tool.call.started", callId: "c1", toolName: "calculator", label: "Using the calculator"
+    }).success).toBe(true);
+    expect(agentLifecycleEventSchema.safeParse({
+      type: "agent.thinking", activity: "Exploring the request"
+    }).success).toBe(true);
+    expect(agentLifecycleEventSchema.safeParse({
+      type: "agent.thinking", activity: "I will reason step-by-step about private context"
+    }).success).toBe(false);
   });
 });
